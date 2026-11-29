@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bubble Guppies Central · Crypto Teller</title>
+<style>
+:root{color-scheme:dark;--bg:#090d14;--panel:#111925;--line:#253246;--muted:#8ea0b8;--text:#e8eef7;--green:#28c78b;--red:#f06b75;--gold:#f2c45c;--blue:#71a7ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#17263a 0,#090d14 55%);color:var(--text);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:22px;min-height:100vh}
+main{max-width:1200px;margin:auto}
+
+/* Cover Page Styles */
+#cover-page{position:relative;min-height:85vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:40px 20px;overflow:hidden;border:1px solid var(--line);border-radius:20px;background:linear-gradient(135deg,#0d1522,#090d14);box-shadow:0 20px 50px rgba(0,0,0,0.5)}
+.cover-title{font-size:clamp(36px,6vw,64px);font-weight:850;letter-spacing:-.03em;background:linear-gradient(180deg,#fff 20%,var(--blue) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px;z-index:2}
+.cover-author{font-size:14px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-bottom:28px;z-index:2}
+.cover-btn{background:linear-gradient(135deg,#28c78b,#1fa06f);color:#090d14;font-weight:750;font-size:16px;padding:14px 36px;border:none;border-radius:99px;cursor:pointer;box-shadow:0 0 25px rgba(40,199,139,0.4);transition:all .2s ease;z-index:2}
+.cover-btn:hover{transform:translateY(-2px);box-shadow:0 0 35px rgba(40,199,139,0.7)}
+
+/* Coin Select Menu Styles (Teller) */
+#coin-select-view{display:none;position:relative;min-height:85vh;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:40px 20px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(135deg,#0d1522,#090d14);box-shadow:0 20px 50px rgba(0,0,0,0.5)}
+.coin-grid{display:flex;justify-content:center;gap:20px;margin-top:30px;flex-wrap:wrap;z-index:2;max-width:800px}
+.coin-card{background:linear-gradient(145deg,#162235,#101a27);border:1px solid var(--line);border-radius:18px;padding:24px;width:140px;cursor:pointer;transition:all .2s ease;box-shadow:0 10px 25px rgba(0,0,0,0.3)}
+.coin-card:hover{transform:translateY(-5px);border-color:var(--gold);box-shadow:0 15px 35px rgba(242,196,92,0.2)}
+.coin-icon{font-size:38px;margin-bottom:10px;display:block}
+.coin-name{font-size:15px;font-weight:750;color:var(--text)}
+
+/* Underwater Bubbles & Stock Lines Background Animation */
+.bg-canvas{position:absolute;top:0;left:0;width:100%;height:100%;z-index:1;pointer-events:none}
+
+/* Monitor Dashboard View */
+#monitor-view{display:none}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}.eyebrow{color:var(--muted);font-size:11px;letter-spacing:.16em;text-transform:uppercase}.heading{font-size:25px;font-weight:750;letter-spacing:-.04em}.sub{color:var(--muted);font-size:12px}.live{display:flex;align-items:center;gap:8px;color:var(--green);font-size:12px}.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}
+.nav-bar{display:flex;gap:10px;align-items:center}
+.nav-btn{background:#1b283a;border:1px solid #304561;color:var(--text);border-radius:7px;padding:6px 12px;font:inherit;cursor:pointer}
+.nav-btn:hover{background:#293d57}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}.panel{background:linear-gradient(145deg,#141e2c,#0f1722);border:1px solid var(--line);border-radius:13px;padding:15px;min-width:0}.metric-label{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.1em}.metric{font-size:24px;font-weight:720;letter-spacing:-.04em;margin-top:5px;white-space:nowrap}.small{color:var(--muted);font-size:11px;margin-top:3px}.positive{color:var(--green)}.negative{color:var(--red)}.gold{color:var(--gold)}
+.chart-panel{padding:14px 14px 10px}.chart-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}.chart-title{font-weight:700}.chart-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.zoom-bar{display:flex;align-items:center;gap:5px;background:#0b121c;border:1px solid var(--line);border-radius:8px;padding:3px 6px}.zoom-bar button{background:#1b283a;border:1px solid #304561;color:var(--text);border-radius:5px;padding:3px 8px;font:11px/1.2 system-ui;cursor:pointer}.zoom-bar button:hover{background:#293d57}.zoom-bar span{font-size:11px;color:var(--muted);padding:0 4px}.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:11px}.key{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}.chart-wrap{height:430px;position:relative;cursor:grab;user-select:none}.chart-wrap:active{cursor:grabbing}canvas{width:100%;height:100%;display:block}.verdict-panel{margin:0 0 12px;padding:18px}.verdict-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.verdict-main{font-size:32px;font-weight:850;letter-spacing:-.04em;margin:8px 0 2px}.verdict-meta{color:var(--muted);font-size:12px}.verdict-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}.verdict-stat{border-top:1px solid var(--line);padding-top:9px}.verdict-stat b{display:block;font-size:14px}.verdict-stat span{font-size:11px;color:var(--muted)}.below{display:grid;grid-template-columns:1.2fr 1fr;gap:12px;margin-top:12px}.bias{font-size:19px;font-weight:750;margin:6px 0}.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:4px 9px;color:var(--muted);font-size:11px}.details{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.detail{border-top:1px solid var(--line);padding-top:9px}.detail b{display:block;font-size:15px}.detail span{font-size:11px;color:var(--muted)}.notice{margin-top:14px;color:var(--muted);font-size:11px;line-height:1.55}.error{color:var(--red)}.open-controls{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.open-controls input{min-width:0;width:125px;background:#0b121c;border:1px solid var(--line);border-radius:7px;color:var(--text);padding:7px;font:inherit}.open-controls button{background:#24364d;border:1px solid #3b5270;color:var(--text);border-radius:7px;padding:7px 10px;font:inherit;cursor:pointer}.open-controls button:hover{background:#304967}
+@media(max-width:760px){body{padding:13px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric{font-size:20px}.chart-wrap{height:340px}.below{grid-template-columns:1fr}.details{grid-template-columns:repeat(2,1fr)}}
+</style></head>
+<body><main>
+
+<!-- COVER PAGE -->
+<section id="cover-page">
+ <canvas id="cover-canvas" class="bg-canvas"></canvas>
+ <div>
+  <div class="eyebrow" style="margin-bottom:12px">Interactive Market System</div>
+  <h1 class="cover-title">Bubble Guppies Central</h1>
+  <div class="cover-author">Created by Gavin Skyler Alan Smith</div>
+  <br>
+  <button id="enter-btn" class="cover-btn" type="button">Enter</button>
+ </div>
+</section>
+
+<!-- COIN SELECT MENU (TELLER) -->
+<section id="coin-select-view">
+ <canvas id="select-canvas" class="bg-canvas"></canvas>
+ <div style="z-index:2">
+  <div class="eyebrow" style="margin-bottom:8px">Select Asset</div>
+  <h2 style="font-size:32px;font-weight:800;margin:0 0 10px">Crypto Teller</h2>
+  <p class="small" style="font-size:13px;margin-bottom:20px">Click any cryptocurrency symbol below to open its live monitor</p>
+  <div class="coin-grid">
+   <div class="coin-card" data-symbol="BTC-USD" data-name="Bitcoin" data-ticker="BTC / USD">
+    <span class="coin-icon">₿</span>
+    <span class="coin-name">Bitcoin</span>
+   </div>
+   <div class="coin-card" data-symbol="ETH-USD" data-name="Ethereum" data-ticker="ETH / USD">
+    <span class="coin-icon">Ξ</span>
+    <span class="coin-name">Ethereum</span>
+   </div>
+   <div class="coin-card" data-symbol="SOL-USD" data-name="Solana" data-ticker="SOL / USD">
+    <span class="coin-icon">◎</span>
+    <span class="coin-name">Solana</span>
+   </div>
+   <div class="coin-card" data-symbol="XRP-USD" data-name="XRP" data-ticker="XRP / USD">
+    <span class="coin-icon">✕</span>
+    <span class="coin-name">XRP</span>
+   </div>
+   <div class="coin-card" data-symbol="DOGE-USD" data-name="Dogecoin" data-ticker="DOGE / USD">
+    <span class="coin-icon">Ð</span>
+    <span class="coin-name">Dogecoin</span>
+   </div>
+  </div>
+  <br><br>
+  <button id="back-to-cover" class="nav-btn" type="button">← Back to Cover</button>
+ </div>
+</section>
+
+<!-- MONITOR DASHBOARD -->
+<div id="monitor-view">
+<header class="top">
+ <div>
+  <div class="eyebrow">Market data · read-only</div>
+  <div class="heading" id="asset-title">BTC / USD <span style="color:var(--muted);font-weight:500">15m monitor</span></div>
+  <div class="sub">Coinbase Exchange public spot reference</div>
+ </div>
+ <div class="nav-bar">
+  <div class="live"><i class="dot"></i><span id="connection">Connecting…</span><span class="pill">Refresh: 1s live candle · 5s history</span></div>
+  <button id="back-to-teller" class="nav-btn" type="button">← Crypto Teller</button>
+ </div>
+</header>
+<section class="grid">
+ <div class="panel"><div class="metric-label" id="price-label">BTC / USD</div><div class="metric" id="price">—</div><div class="small" id="price-time">Waiting for feed</div></div>
+ <div class="panel"><div class="metric-label">15m candle countdown</div><div class="metric gold" id="countdown">—:—</div><div class="small" id="candle-state">Current interval</div></div>
+ <div class="panel"><div class="metric-label">Reference · 15m open</div><div class="metric" id="reference">—</div><div class="small" id="distance">Distance: —</div><div class="open-controls"><input id="manual-open" type="number" min="0" step="any" placeholder="Enter open price" aria-label="Manual 15-minute open price"><button id="apply-open" type="button">Apply</button><button id="reset-open" type="button">Auto</button></div><div class="small" id="open-mode">Using exchange candle open</div></div>
+ <div class="panel"><div class="metric-label">RSI (14)</div><div class="metric" id="rsi">—</div><div class="small" id="rsi-note">Momentum oscillator</div></div>
+</section>
+<section class="panel verdict-panel">
+ <div class="verdict-head"><div><div class="metric-label">Bot's 15-minute final call</div><div class="verdict-main gold" id="verdict">WAITING FOR DATA</div><div class="verdict-meta" id="verdict-meta">Collecting price and indicator readings…</div></div><div style="text-align:right"><div class="metric-label">Signal strength</div><div class="metric" id="confidence">—</div><div class="small" id="confidence-note">Heuristic, not a probability</div></div></div>
+ <div class="verdict-grid"><div class="verdict-stat"><b id="verdict-window">—</b><span>15-minute interval</span></div><div class="verdict-stat"><b id="verdict-reasons">—</b><span>Signal alignment</span></div><div class="verdict-stat"><b id="last-result">No completed call yet</b><span>Previous interval result</span></div></div>
+ <p class="small" style="margin-top:12px">The live call recalculates every second using the latest ticker price and most recent indicators, and is locked when the interval ends. It is a rules-based estimate, not a guaranteed outcome or a calibrated probability.</p>
+</section>
+<section class="panel chart-panel"><div class="chart-head"><div><div class="chart-title">15-minute candlesticks</div><div class="sub" id="chart-sub">Showing 100 of 100 intervals · Scroll or use buttons to zoom, drag to pan</div></div><div class="chart-controls"><div class="zoom-bar"><button id="zoom-in" type="button" title="Zoom in (bigger candles)">+</button><button id="zoom-out" type="button" title="Zoom out">−</button><span id="zoom-level">100 bars</span><button id="zoom-reset" type="button" title="Reset zoom & jump to live">Reset</button></div><div class="legend"><span><i class="key" style="background:var(--green)"></i>Up candle</span><span><i class="key" style="background:var(--red)"></i>Down candle</span><span><i class="key" style="background:var(--blue)"></i>EMA 20</span><span><i class="key" style="background:var(--gold)"></i>15m open reference</span></div></div></div><div class="chart-wrap" id="chart-wrap"><canvas id="chart"></canvas></div></section>
+<section class="below">
+ <div class="panel"><div class="metric-label">Recent price structure</div><div class="bias" id="bias">Waiting for candles…</div><span class="pill" id="bias-tag">Descriptive momentum only</span><div class="details"><div class="detail"><b id="ema">—</b><span>EMA 20</span></div><div class="detail"><b id="macd">—</b><span>MACD (12, 26, 9)</span></div><div class="detail"><b id="signal">—</b><span>MACD signal</span></div><div class="detail"><b id="volume">—</b><span id="vol-label">Latest candle volume (BTC)</span></div><div class="detail"><b id="highlow">—</b><span>Latest candle range</span></div><div class="detail"><b id="change">—</b><span>Latest candle change</span></div></div></div>
+ <div class="panel"><div class="metric-label">How to read this panel</div><p style="margin:8px 0;color:var(--text)">The yellow line is the <b>opening price of the current 15-minute candle</b>. It is a reference level, not a forecast or a market target.</p><p class="small">The verdict combines price versus the 15m open, EMA 20, MACD, recent closes and RSI. It is an estimate only, not a buy/sell instruction.</p><p class="small" id="updated">Last candle refresh: —</p><p class="small error" id="error"></p></div>
+</section>
+<div class="notice">Educational market-data display and heuristic forecast only. Prices can differ across exchanges. The live ticker, active candlestick, and UP/DOWN call are updated every 1 second; candle history refreshes every 5 seconds to reduce unnecessary API requests. Data is supplied by Coinbase Exchange public endpoints. <a href="https://docs.cdp.coinbase.com/exchange/reference/exchangerestapi_getproductcandles" target="_blank" rel="noreferrer" style="color:var(--blue)">API candle documentation</a>.</div>
+</div>
+
+</main>
+<script>
+// Underwater Background Animation for Cover & Teller
+function setupUnderwaterCanvas(canvasId){
+  const canvas = document.getElementById(canvasId);
+  const ctx = canvas.getContext('2d');
+  let animId;
+
+  function resize(){
+    canvas.width = canvas.clientWidth;
+    canvas.height = canvas.clientHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const bubbles = Array.from({length: 35}, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: Math.random() * 8 + 2,
+    speed: Math.random() * 0.8 + 0.3,
+    opacity: Math.random() * 0.4 + 0.1
+  }));
+
+  const stockLines = Array.from({length: 4}, (_, i) => ({
+    yOffset: (i + 1) * (canvas.height / 5),
+    points: Array.from({length: 30}, (_, j) => Math.sin(j * 0.4 + i) * 30),
+    speed: 0.02 + i * 0.005,
+    color: i % 2 === 0 ? 'rgba(40, 199, 139, 0.2)' : 'rgba(113, 167, 255, 0.2)'
+  }));
+
+  function draw(){
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    stockLines.forEach(line => {
+      ctx.strokeStyle = line.color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      const step = canvas.width / (line.points.length - 1);
+      line.points.forEach((p, idx) => {
+        const x = idx * step;
+        const y = line.yOffset + Math.sin(Date.now() * line.speed + idx) * 25;
+        if(idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    });
+
+    bubbles.forEach(b => {
+      b.y -= b.speed;
+      if(b.y < -10) b.y = canvas.height + 10;
+      ctx.fillStyle = `rgba(255, 255, 255, ${b.opacity})`;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    animId = requestAnimationFrame(draw);
+  }
+  draw();
+  return () => cancelAnimationFrame(animId);
+}
+
+setupUnderwaterCanvas('cover-canvas');
+setupUnderwaterCanvas('select-canvas');
+
+// View Navigation Logic
+const coverPage = document.getElementById('cover-page');
+const coinSelectView = document.getElementById('coin-select-view');
+const monitorView = document.getElementById('monitor-view');
+
+document.getElementById('enter-btn').addEventListener('click', () => {
+  coverPage.style.display = 'none';
+  coinSelectView.style.display = 'flex';
+  window.dispatchEvent(new Event('resize'));
+});
+
+document.getElementById('back-to-cover').addEventListener('click', () => {
+  coinSelectView.style.display = 'none';
+  coverPage.style.display = 'flex';
+  window.dispatchEvent(new Event('resize'));
+});
+
+document.getElementById('back-to-teller').addEventListener('click', () => {
+  monitorView.style.display = 'none';
+  coinSelectView.style.display = 'flex';
+  if(dataInterval) clearInterval(dataInterval);
+  if(tickerInterval) clearInterval(tickerInterval);
+  window.dispatchEvent(new Event('resize'));
+});
+
+// Monitor State & Multi-Coin Logic
+let currentSymbol = 'BTC-USD';
+let API = 'https://api.exchange.coinbase.com/products/' + currentSymbol;
+let candles=[],lastPrice=null,referenceOpen=null,autoReferenceOpen=null,manualReferenceOpen=null,lastCandleFetch=0,activeInterval=null,activeCall=null,lastSettledLabel='No completed call yet';
+let visibleCount=100,panOffset=0,isDragging=false,dragStartX=0,dragStartOffset=0;
+let tickerInterval = null, dataInterval = null;
+
+const $=id=>document.getElementById(id);
+const money = n => {
+  if(!Number.isFinite(n)) return '—';
+  const decimals = n < 1 ? 4 : 2;
+  return '$' + n.toLocaleString('en-US',{minimumFractionDigits:decimals,maximumFractionDigits:decimals});
+};
+
+document.querySelectorAll('.coin-card').forEach(card => {
+  card.addEventListener('click', () => {
+    currentSymbol = card.getAttribute('data-symbol');
+    const assetTicker = card.getAttribute('data-ticker');
+    const assetName = card.getAttribute('data-name');
+    API = 'https://api.exchange.coinbase.com/products/' + currentSymbol;
+
+    $('asset-title').innerHTML = assetTicker + ' <span style="color:var(--muted);font-weight:500">15m monitor</span>';
+    $('price-label').textContent = assetTicker;
+    $('vol-label').textContent = 'Latest candle volume (' + assetName.substring(0,3).toUpperCase() + ')';
+
+    coinSelectView.style.display = 'none';
+    monitorView.style.display = 'block';
+
+    // Reset monitor data state
+    candles = []; lastPrice = null; referenceOpen = null; manualReferenceOpen = null;
+    panOffset = 0; visibleCount = 100; lastSettledLabel = 'No completed call yet';
+    $('last-result').textContent = lastSettledLabel;
+
+    startMonitor();
+  });
+});
+
+async function getJSON(url){const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+
+function updateZoomUI(){
+  const total = candles.length || 100;
+  const shown = Math.min(visibleCount, total);
+  $('zoom-level').textContent = shown + ' bar' + (shown === 1 ? '' : 's');
+  $('chart-sub').textContent = 'Showing ' + shown + ' of ' + total + ' intervals' + (panOffset > 0 ? ' (scrolled back ' + panOffset + ')' : ' · Live active candle');
+}
+
+function setZoom(newCount){
+  const total = candles.length || 100;
+  visibleCount = Math.max(8, Math.min(total, Math.round(newCount)));
+  panOffset = Math.max(0, Math.min(panOffset, total - visibleCount));
+  updateZoomUI();
+  draw();
+}
+
+function getCurrentCandle(now = Date.now()){
+  if(!candles.length) return null;
+  const interval = Math.floor(now / 900000) * 900000;
+  return candles.find(c => c.time === interval) || candles[candles.length - 1];
+}
+
+function syncLiveCandle(now = Date.now()){
+  if(!candles.length || lastPrice === null) return;
+  const interval = Math.floor(now / 900000) * 900000;
+  let current = candles.find(c => c.time === interval);
+
+  if(!current){
+    const prev = candles[candles.length - 1];
+    const openPrice = prev ? prev.close : lastPrice;
+    current = {
+      time: interval,
+      open: openPrice,
+      high: Math.max(openPrice, lastPrice),
+      low: Math.min(openPrice, lastPrice),
+      close: lastPrice,
+      volume: 0
+    };
+    candles.push(current);
+    if(candles.length > 100) candles.shift();
+  } else {
+    current.close = lastPrice;
+    if(lastPrice > current.high) current.high = lastPrice;
+    if(lastPrice < current.low) current.low = lastPrice;
+  }
+
+  autoReferenceOpen = current.open;
+  referenceOpen = manualReferenceOpen ?? autoReferenceOpen;
+  $('reference').textContent = money(referenceOpen);
+
+  indicators();
+  updateZoomUI();
+  draw();
+  updateVerdict(current, now);
+}
+
+async function tick(){
+  try{
+    const d=await getJSON(API+'/ticker');
+    lastPrice=+d.price;
+    $('price').textContent=money(lastPrice);
+    $('price-time').textContent='Exchange timestamp '+new Date(d.time).toLocaleTimeString();
+    $('connection').textContent='Live feed connected';
+    $('connection').style.color='var(--green)';
+    syncLiveCandle(Date.now());
+    if(referenceOpen!==null){
+      const diff=lastPrice-referenceOpen,pct=diff/referenceOpen*100;
+      $('distance').textContent=(diff>=0?'+':'')+money(diff)+' ('+(pct>=0?'+':'')+pct.toFixed(3)+'%) from 15m open';
+      $('distance').className='small '+(diff>=0?'positive':'negative');
+    }
+  }catch(e){
+    $('connection').textContent='Feed unavailable';
+    $('connection').style.color='var(--red)';
+    $('error').textContent='Ticker update: '+e.message;
+  }
+}
+
+async function loadCandles(){
+  try{
+    const end=new Date(),start=new Date(end.getTime()-100*900000);
+    const u=API+'/candles?granularity=900&start='+encodeURIComponent(start.toISOString())+'&end='+encodeURIComponent(end.toISOString());
+    const raw=await getJSON(u);
+    candles=raw.map(x=>({time:x[0]*1000,low:+x[1],high:+x[2],open:+x[3],close:+x[4],volume:+x[5]})).sort((a,b)=>a.time-b.time).slice(-100);
+    if(!candles.length)throw new Error('No candle data returned');
+    const now=Date.now();
+    $('updated').textContent='Last candle refresh: '+new Date().toLocaleTimeString();
+    $('error').textContent='';
+    if(lastPrice !== null){
+      syncLiveCandle(now);
+    } else {
+      const current=getCurrentCandle(now);
+      autoReferenceOpen=current.open;
+      referenceOpen=manualReferenceOpen??autoReferenceOpen;
+      $('reference').textContent=money(referenceOpen);
+      indicators();
+      updateZoomUI();
+      draw();
+      updateVerdict(current,now);
+    }
+    lastCandleFetch=now;
+  }catch(e){
+    $('error').textContent='Candle update: '+e.message;
+  }
+}
+
+function ema(values,p){const k=2/(p+1),out=[];let v=values[0];values.forEach((x,i)=>{v=i===0?x:x*k+v*(1-k);out.push(v)});return out}
+function rsi(values,p=14){if(values.length<=p)return NaN;let up=0,dn=0;for(let i=values.length-p;i<values.length;i++){const d=values[i]-values[i-1];if(d>0)up+=d;else dn-=d}if(dn===0)return 100;const rs=(up/p)/(dn/p);return 100-100/(1+rs)}
+function indicators(){const closes=candles.map(c=>c.close),e20=ema(closes,20),e12=ema(closes,12),e26=ema(closes,26),m=e12.map((v,i)=>v-e26[i]),sig=ema(m,9),rv=rsi(closes);const last=candles.at(-1),mac=m.at(-1),sg=sig.at(-1);$('rsi').textContent=Number.isFinite(rv)?rv.toFixed(1):'—';$('rsi-note').textContent=rv>=70?'Higher end of recent range':rv<=30?'Lower end of recent range':'Middle of recent range';$('ema').textContent=money(e20.at(-1));$('macd').textContent=mac.toFixed(2);$('signal').textContent=sg.toFixed(2);$('volume').textContent=last.volume.toFixed(3);$('highlow').textContent=money(last.low)+' – '+money(last.high);const ch=(last.close-last.open)/last.open*100;$('change').textContent=(ch>=0?'+':'')+ch.toFixed(3)+'%';$('change').className=ch>=0?'positive':'negative';let up=last.close>e20.at(-1)&&mac>sg,down=last.close<e20.at(-1)&&mac<sg;$('bias').textContent=up?'Recent momentum: upward':down?'Recent momentum: downward':'No clear alignment';$('bias').style.color=up?'var(--green)':down?'var(--red)':'var(--gold)';$('bias-tag').textContent='Based on EMA 20 + MACD alignment';window._ema=e20}
+function makeVerdict(current,now){
+ const closes=candles.map(c=>c.close),e20=ema(closes,20),e12=ema(closes,12),e26=ema(closes,26),mac=e12.map((v,i)=>v-e26[i]),sig=ema(mac,9);
+ const px=lastPrice??current.close,open=referenceOpen??current.open,emaNow=e20.at(-1),macNow=mac.at(-1),sigNow=sig.at(-1),rv=rsi(closes);
+ let score=0,reasons=[];
+ if(px>open){score+=2;reasons.push('above interval open')}else if(px<open){score-=2;reasons.push('below interval open')}
+ if(px>emaNow){score+=1;reasons.push('above EMA 20')}else if(px<emaNow){score-=1;reasons.push('below EMA 20')}
+ if(macNow>sigNow){score+=1;reasons.push('MACD bullish')}else if(macNow<sigNow){score-=1;reasons.push('MACD bearish')}
+ if(closes.length>=4){const recent=closes.at(-1)-closes.at(-4);if(recent>0){score+=1;reasons.push('recent closes rising')}else if(recent<0){score-=1;reasons.push('recent closes falling')}}
+ if(Number.isFinite(rv)){if(rv>70){score-=1;reasons.push('RSI elevated')}else if(rv<30){score+=1;reasons.push('RSI subdued')}}
+ const direction=score>=0?'UP':'DOWN',strength=Math.abs(score);
+ const confidence=strength>=4?'HIGH':strength>=2?'MEDIUM':'LOW';
+ return {direction,confidence,score,reasons,price:px,open,interval:current.time};
+}
+function settlePrevious(previous){
+ if(!previous||!candles.length)return;
+ const closed=candles.find(c=>c.time===previous.interval);
+ if(!closed)return;
+ const actual=closed.close>=closed.open?'UP':'DOWN';
+ const correct=previous.direction===actual;
+ lastSettledLabel=(correct?'CORRECT · ':'INCORRECT · ')+previous.direction+' call (actual '+actual+')';
+ $('last-result').textContent=lastSettledLabel;
+ $('last-result').className=correct?'positive':'negative';
+}
+function updateVerdict(current,now){
+ const interval=Math.floor(now/900000)*900000;
+ if(activeInterval!==interval){
+   if(activeInterval!==null)settlePrevious(activeCall);
+   activeInterval=interval;activeCall=null;manualReferenceOpen=null;$('manual-open').value='';referenceOpen=autoReferenceOpen;$('open-mode').textContent='Using exchange candle open';$('reference').textContent=money(referenceOpen);
+ }
+ const call=makeVerdict(current,now);activeCall=call;
+ $('verdict').textContent=call.direction;
+ $('verdict').className='verdict-main '+(call.direction==='UP'?'positive':'negative');
+ $('confidence').textContent=call.confidence;
+ $('confidence').className='metric '+(call.confidence==='HIGH'?'gold':call.confidence==='MEDIUM'?'':'gold');
+ $('verdict-window').textContent=new Date(interval).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+' – '+new Date(interval+900000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+ $('verdict-reasons').textContent=call.reasons.slice(0,3).join(' · ')||'No strong alignment';
+ $('verdict-meta').textContent='Current call · '+(call.score>0?'bullish':call.score<0?'bearish':'balanced')+' signal score ('+call.score+') · recalculates every 1 second';
+ $('last-result').textContent=lastSettledLabel;
+}
+function draw(){
+  const c=$('chart'),ctx=c.getContext('2d'),w=c.clientWidth,h=c.clientHeight,dpr=window.devicePixelRatio||1;
+  c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
+  if(!candles.length)return;
+
+  const total = candles.length;
+  const shown = Math.min(visibleCount, total);
+  panOffset = Math.max(0, Math.min(panOffset, total - shown));
+  const endIdx = total - panOffset;
+  const startIdx = Math.max(0, endIdx - shown);
+  const viewCandles = candles.slice(startIdx, endIdx);
+  const viewEma = window._ema ? window._ema.slice(startIdx, endIdx) : null;
+
+  const pad={l:8,r:82,t:16,b:25},cw=w-pad.l-pad.r,ch=h-pad.t-pad.b;
+  const vals=viewCandles.flatMap(x=>[x.high,x.low]);
+  if(viewEma) vals.push(...viewEma);
+  if(referenceOpen && panOffset === 0) vals.push(referenceOpen);
+  if(lastPrice && panOffset === 0) vals.push(lastPrice);
+  const min=Math.min(...vals),max=Math.max(...vals),range=max-min||1;
+  const y=v=>pad.t+(max-v)/range*ch,x=i=>pad.l+i*cw/viewCandles.length;
+
+  ctx.font='10px system-ui';ctx.textAlign='left';
+  for(let j=0;j<=5;j++){
+    const v=min+range*j/5,yy=y(v);
+    ctx.strokeStyle='#263346';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(w-pad.r,yy);ctx.stroke();
+    ctx.fillStyle='#8ea0b8';ctx.fillText(money(v),w-pad.r+7,yy+3);
+  }
+
+  const slotWidth = cw / viewCandles.length;
+  const body = Math.max(3, Math.min(48, slotWidth * 0.66));
+  const wickWidth = slotWidth > 18 ? 2 : 1;
+
+  viewCandles.forEach((cdl,i)=>{
+    const xx=x(i)+slotWidth/2,up=cdl.close>=cdl.open,color=up?'#28c78b':'#f06b75';
+    const isLast = (startIdx + i) === total - 1;
+    ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=wickWidth;
+    ctx.beginPath();ctx.moveTo(xx,y(cdl.high));ctx.lineTo(xx,y(cdl.low));ctx.stroke();
+    const top=y(Math.max(cdl.open,cdl.close)),bottom=y(Math.min(cdl.open,cdl.close));
+    ctx.fillRect(xx-body/2,top,body,Math.max(1.5,bottom-top));
+
+    if(isLast){
+      ctx.strokeStyle='rgba(255,255,255,0.45)';
+      ctx.lineWidth=1;
+      ctx.strokeRect(xx-body/2-1,top-1,body+2,Math.max(1.5,bottom-top)+2);
+    }
+  });
+
+  if(viewEma){
+    ctx.strokeStyle='#71a7ff';ctx.lineWidth=1.5;
+    ctx.beginPath();
+    viewEma.forEach((v,i)=>{
+      if(i===0)ctx.moveTo(x(i)+slotWidth/2,y(v));
+      else ctx.lineTo(x(i)+slotWidth/2,y(v));
+    });
+    ctx.stroke();
+  }
+
+  if(referenceOpen){
+    const yy=y(referenceOpen);
+    if(yy >= pad.t && yy <= h - pad.b){
+      ctx.setLineDash([5,4]);ctx.strokeStyle='#f2c45c';ctx.lineWidth=1.4;
+      ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(w-pad.r,yy);ctx.stroke();
+      ctx.setLineDash([]);ctx.fillStyle='#f2c45c';ctx.fillText('15m OPEN',pad.l+6,yy-6);
+    }
+  }
+
+  if(lastPrice !== null){
+    const lastCdl = candles[candles.length - 1];
+    const isUp = lastCdl ? lastCdl.close >= lastCdl.open : true;
+    const liveColor = isUp ? '#28c78b' : '#f06b75';
+    const yy = y(lastPrice);
+    if(yy >= pad.t && yy <= h - pad.b){
+      ctx.setLineDash([2,2]);
+      ctx.strokeStyle = liveColor;
+      ctx.lineWidth = 1;
+      ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(w-pad.r,yy);ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = liveColor;
+      ctx.fillRect(w-pad.r+2, yy-8, pad.r-4, 16);
+      ctx.fillStyle = '#090d14';
+      ctx.font = 'bold 10px system-ui';
+      ctx.fillText(money(lastPrice), w-pad.r+6, yy+3);
+      ctx.font = '10px system-ui';
+    }
+  }
+
+  ctx.fillStyle='#8ea0b8';ctx.textAlign='left';
+  ctx.fillText(new Date(viewCandles[0].time).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),pad.l,h-6);
+  ctx.textAlign='right';
+  ctx.fillText(new Date(viewCandles.at(-1).time).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),w-pad.r,h-6);
+}
+
+function countdown(){const now=Date.now(),next=(Math.floor(now/900000)+1)*900000,left=Math.max(0,next-now),s=Math.floor(left/1000);$('countdown').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');$('candle-state').textContent='Closes at '+new Date(next).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
+function applyManualOpen(){const raw=$('manual-open').value.trim(),value=Number(raw);if(!raw||!Number.isFinite(value)||value<=0){$('open-mode').textContent='Enter a valid price greater than zero';$('open-mode').className='small error';return}manualReferenceOpen=value;referenceOpen=value;$('open-mode').textContent='Manual reference active for this 15-minute interval';$('open-mode').className='small gold';$('reference').textContent=money(value);if(lastPrice!==null){const diff=lastPrice-value,pct=diff/value*100;$('distance').textContent=(diff>=0?'+':'')+money(diff)+' ('+(pct>=0?'+':'')+pct.toFixed(3)+'%) from reference';$('distance').className='small '+(diff>=0?'positive':'negative')}if(candles.length){const current=getCurrentCandle(Date.now());updateVerdict(current,Date.now());draw()}}
+function resetManualOpen(){manualReferenceOpen=null;referenceOpen=autoReferenceOpen;$('manual-open').value='';$('open-mode').textContent='Using exchange candle open';$('open-mode').className='small';$('reference').textContent=money(referenceOpen);if(candles.length){const current=getCurrentCandle(Date.now());updateVerdict(current,Date.now());draw()}}
+
+$('zoom-in').addEventListener('click',()=>setZoom(visibleCount * 0.72));
+$('zoom-out').addEventListener('click',()=>setZoom(visibleCount * 1.38));
+$('zoom-reset').addEventListener('click',()=>{panOffset=0;setZoom(candles.length||100)});
+
+const chartWrap = $('chart-wrap');
+chartWrap.addEventListener('wheel',e=>{
+  e.preventDefault();
+  const factor = e.deltaY < 0 ? 0.85 : 1.18;
+  setZoom(visibleCount * factor);
+},{passive:false});
+
+chartWrap.addEventListener('mousedown',e=>{
+  isDragging = true;
+  dragStartX = e.clientX;
+  dragStartOffset = panOffset;
+});
+window.addEventListener('mousemove',e=>{
+  if(!isDragging || !candles.length) return;
+  const cw = chartWrap.clientWidth - 90;
+  const pxPerBar = Math.max(1, cw / visibleCount);
+  const deltaBars = Math.round((e.clientX - dragStartX) / pxPerBar);
+  panOffset = Math.max(0, Math.min(candles.length - visibleCount, dragStartOffset + deltaBars));
+  updateZoomUI();
+  draw();
+});
+window.addEventListener('mouseup',()=>{isDragging=false});
+
+let touchStartDist = 0, touchStartCount = 100;
+chartWrap.addEventListener('touchstart',e=>{
+  if(e.touches.length === 2){
+    touchStartDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    touchStartCount = visibleCount;
+  } else if(e.touches.length === 1){
+    isDragging = true;
+    dragStartX = e.touches[0].clientX;
+    dragStartOffset = panOffset;
+  }
+},{passive:true});
+chartWrap.addEventListener('touchmove',e=>{
+  if(e.touches.length === 2 && touchStartDist > 0){
+    e.preventDefault();
+    const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    setZoom(touchStartCount * (touchStartDist / dist));
+  } else if(e.touches.length === 1 && isDragging && candles.length){
+    const cw = chartWrap.clientWidth - 90;
+    const pxPerBar = Math.max(1, cw / visibleCount);
+    const deltaBars = Math.round((e.touches[0].clientX - dragStartX) / pxPerBar);
+    panOffset = Math.max(0, Math.min(candles.length - visibleCount, dragStartOffset + deltaBars));
+    updateZoomUI();
+    draw();
+  }
+},{passive:false});
+chartWrap.addEventListener('touchend',()=>{isDragging=false;touchStartDist=0});
+
+$('apply-open').addEventListener('click',applyManualOpen);$('manual-open').addEventListener('keydown',e=>{if(e.key==='Enter')applyManualOpen()});$('reset-open').addEventListener('click',resetManualOpen);
+window.addEventListener('resize',draw);
+
+function startMonitor(){
+  tick();
+  loadCandles();
+  countdown();
+  if(tickerInterval) clearInterval(tickerInterval);
+  if(dataInterval) clearInterval(dataInterval);
+  tickerInterval = setInterval(tick, 1000);
+  dataInterval = setInterval(()=>{
+    countdown();
+    if(Date.now()-lastCandleFetch>5000) loadCandles();
+  }, 1000);
+}
+</script></body></html>
